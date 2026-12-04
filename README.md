@@ -23,11 +23,12 @@ lab02/
 |-- .venv/                  Môi trường Python cục bộ, nằm ngoài Git repo
 `-- Code/                   Thư mục Git repo
     |-- common/             Cấu hình mạng và helper dùng chung
-    |-- task1_p2pkh/        Mã Task 1 (chưa triển khai)
+    |-- task1_p2pkh/        Tạo ví, dựng, ký và xác minh giao dịch P2PKH cục bộ
     |-- task2_multisig/     Mã Task 2 (chưa triển khai)
     |-- tests/              Kiểm thử cục bộ
     |-- evidence/           Minh chứng không chứa thông tin bí mật
     |-- .env.example        Cấu hình mẫu, không chứa secret thật
+    |-- requirements.txt
     |-- README.md
     |-- TIEN_DO_TV1.md      Trạng thái công việc riêng của TV1
     `-- network_config.md   Quyết định và lưu ý về mạng
@@ -77,6 +78,58 @@ Pop-Location
 Các test UTXO hiện dùng dữ liệu giả lập, không cần kết nối mạng. Tra cứu UTXO
 thực tế mới gọi API explorer; không broadcast giao dịch trước khi xác nhận
 faucet, ví và broadcaster đều dùng Testnet4.
+
+## Task 1 · Chạy cục bộ
+
+Từ thư mục `lab2`, tạo môi trường và cài thư viện bằng PowerShell:
+
+```powershell
+python -m venv .venv
+$env:Path = "$(Resolve-Path .venv/Scripts);$env:Path"
+python -m pip install -r Code/requirements.txt
+```
+
+Với CPython 3.12 trên Windows, nếu import `bitcoin.wallet` báo lỗi ở
+`ctypes.LoadLibrary`, sao chép DLL libcrypto đi kèm Python vào môi trường ảo
+với tên mà `python-bitcoinlib` tìm. Giữ thư mục `Scripts` ở đầu PATH:
+
+```powershell
+$crypto = python -c "import pathlib,sys; print(pathlib.Path(sys.base_prefix) / 'DLLs' / 'libcrypto-3.dll')"
+Copy-Item -LiteralPath $crypto -Destination .venv/Scripts/ssl.dll
+python -c "from bitcoin.wallet import CBitcoinSecret"
+```
+
+Từ `Code/`, tạo địa chỉ và lưu khóa mới vào `secrets/p2pkh.wif`:
+
+```powershell
+python -m task1_p2pkh.generate_wallet
+```
+
+Lệnh in public key và địa chỉ P2PKH. Giữ file WIF trên máy ký. Khi TV1 đã
+nạp testnet BTC, đối chiếu `txid`, `vout`, `value_sat` qua `common.utxo`.
+Lưu raw hex của giao dịch nạp vào `funding.hex` từ explorer cùng mạng. Với
+Testnet4, endpoint explorer là `GET /testnet4/api/tx/<txid>/hex`.
+
+```powershell
+python -m task1_p2pkh.spend_p2pkh --prev-tx-file funding.hex `
+  --txid $fundingTxid --vout $fundingVout --destination $recipient `
+  --amount-sat 10000 --fee-sat 500
+```
+
+Đặt `$fundingTxid`, `$fundingVout` và `$recipient` theo giao dịch thực tế.
+Lệnh hỗ trợ một UTXO P2PKH và địa chỉ đích testnet dạng P2PKH, P2SH hoặc
+SegWit v0. Dùng `--fee-rate` thay cho `--fee-sat` để ước tính phí theo
+kích thước tối đa dự kiến và số sat/vB nguyên. Các con số trên chỉ minh
+họa cách gọi. Kết quả gồm phí, kích thước, TXID tính cục bộ và raw transaction
+đã ký để TV1 kiểm tra rồi broadcast.
+
+Mỗi input dùng `txid:vout` để tham chiếu output trước. Ví dụ, input
+20.000 sat gửi 10.000 sat với phí 500 sat thì output tiền thừa là 9.500 sat.
+`scriptSig` đưa chữ ký và public key lên stack. `OP_DUP` sao chép public key,
+`OP_HASH160` băm bản sao, `OP_EQUALVERIFY` so khớp hash với điều kiện khóa,
+và `OP_CHECKSIG` xác minh chữ ký theo dữ liệu giao dịch được ràng buộc bởi
+`SIGHASH_ALL`. Kết quả `VerifyScript` xác nhận điều kiện script tại máy.
+TV1 kiểm tra UTXO còn chưa chi tiêu, phí relay và trạng thái trên mạng.
 
 ## Quy ước làm việc nhóm
 
