@@ -1,0 +1,46 @@
+test_missing_op_0_dummy_fails (test_multisig.Multisig2Of2Tests.test_missing_op_0_dummy_fails)
+T12: Omitting OP_0 dummy element from scriptSig fails OP_CHECKMULTISIG. ... ok
+test_redeem_script_and_p2sh_address_are_deterministic_and_match_hash (test_multisig.Multisig2Of2Tests.test_redeem_script_and_p2sh_address_are_deterministic_and_match_hash)
+T07: RedeemScript 2-of-2 and P2SH script hash match testnet rules. ... ok
+test_single_signature_fails (test_multisig.Multisig2Of2Tests.test_single_signature_fails)
+T09: Providing only one signature fails 2-of-2 multisig. ... ok
+test_stranger_key_signature_fails (test_multisig.Multisig2Of2Tests.test_stranger_key_signature_fails)
+T10: Replacing a valid signature with a third key's signature fails. ... ok
+test_swapped_signature_order_fails (test_multisig.Multisig2Of2Tests.test_swapped_signature_order_fails)
+T11: Swapping sig1 and sig2 order fails OP_CHECKMULTISIG. ... ok
+test_valid_two_signatures_in_order_passes (test_multisig.Multisig2Of2Tests.test_valid_two_signatures_in_order_passes)
+T08: Two valid signatures in matching pubkey order pass VerifyScript. ... ok
+test_broadcast_cli_posts_only_signed_hex_and_displays_both_txids (test_multisig_spend.MultisigSpendTests.test_broadcast_cli_posts_only_signed_hex_and_displays_both_txids) ... ok
+test_broadcast_does_not_resubmit_an_already_seen_transaction (test_multisig_spend.MultisigSpendTests.test_broadcast_does_not_resubmit_an_already_seen_transaction) ... ok
+test_broadcast_does_not_retry_when_the_post_fails (test_multisig_spend.MultisigSpendTests.test_broadcast_does_not_retry_when_the_post_fails) ... ok
+test_broadcast_rejects_a_competing_spend_without_posting (test_multisig_spend.MultisigSpendTests.test_broadcast_rejects_a_competing_spend_without_posting) ... ok
+test_broadcast_rejects_a_different_network_before_requesting (test_multisig_spend.MultisigSpendTests.test_broadcast_rejects_a_different_network_before_requesting) ... ok
+test_broadcast_rejects_an_unexpected_txid (test_multisig_spend.MultisigSpendTests.test_broadcast_rejects_an_unexpected_txid) ... ok
+test_broadcast_rejects_invalid_signature_before_posting (test_multisig_spend.MultisigSpendTests.test_broadcast_rejects_invalid_signature_before_posting) ... ok
+test_builds_vout_payment_and_p2sh_change (test_multisig_spend.MultisigSpendTests.test_builds_vout_payment_and_p2sh_change) ... ok
+test_check_utxo_cli_queries_the_derived_address (test_multisig_spend.MultisigSpendTests.test_check_utxo_cli_queries_the_derived_address) ... ok
+test_omits_change_for_exact_spend (test_multisig_spend.MultisigSpendTests.test_omits_change_for_exact_spend) ... ok
+test_rejects_a_pubkey_that_is_not_a_curve_point (test_multisig_spend.MultisigSpendTests.test_rejects_a_pubkey_that_is_not_a_curve_point) ... ok
+test_rejects_destination_on_mainnet (test_multisig_spend.MultisigSpendTests.test_rejects_destination_on_mainnet) ... ok
+test_rejects_insufficient_amount_invalid_fee_and_dust (test_multisig_spend.MultisigSpendTests.test_rejects_insufficient_amount_invalid_fee_and_dust) ... ok
+test_rejects_invalid_funding_reference (test_multisig_spend.MultisigSpendTests.test_rejects_invalid_funding_reference) ... ok
+test_rejects_two_encodings_of_the_same_public_key (test_multisig_spend.MultisigSpendTests.test_rejects_two_encodings_of_the_same_public_key) ... ok
+test_rejects_wrong_or_reversed_keys_before_signing (test_multisig_spend.MultisigSpendTests.test_rejects_wrong_or_reversed_keys_before_signing) ... ok
+test_sighash_all_rejects_changed_payment_after_signing (test_multisig_spend.MultisigSpendTests.test_sighash_all_rejects_changed_payment_after_signing) ... ok
+test_sign_cli_reads_two_wifs_and_writes_a_valid_signed_file (test_multisig_spend.MultisigSpendTests.test_sign_cli_reads_two_wifs_and_writes_a_valid_signed_file) ... ok
+test_status_failure_preserves_the_accepted_txid (test_multisig_spend.MultisigSpendTests.test_status_failure_preserves_the_accepted_txid) ... ok
+test_t08_signed_spend_has_two_sighash_all_signatures (test_multisig_spend.MultisigSpendTests.test_t08_signed_spend_has_two_sighash_all_signatures) ... ok
+test_t11_t12_rejects_swapped_signatures_and_missing_dummy (test_multisig_spend.MultisigSpendTests.test_t11_t12_rejects_swapped_signatures_and_missing_dummy) ... ok
+test_signs_and_verifies_the_requested_funding_output (test_p2pkh_local.P2PKHLocalTests.test_signs_and_verifies_the_requested_funding_output) ... ok
+test_wallet_testnet_wif_and_public_key_round_trip (test_p2pkh_local.P2PKHLocalTests.test_wallet_testnet_wif_and_public_key_round_trip) ... ok
+test_parses_utxos_and_handles_empty_wallet (test_utxo.UTXOTests.test_parses_utxos_and_handles_empty_wallet) ... ok
+test_rejects_empty_address_and_nonpositive_timeout (test_utxo.UTXOTests.test_rejects_empty_address_and_nonpositive_timeout) ... ok
+test_rejects_malformed_utxo_fields (test_utxo.UTXOTests.test_rejects_malformed_utxo_fields) ... ok
+test_rejects_other_networks_instead_of_silently_using_testnet4 (test_utxo.UTXOTests.test_rejects_other_networks_instead_of_silently_using_testnet4) ... ok
+test_reports_http_and_invalid_json_errors (test_utxo.UTXOTests.test_reports_http_and_invalid_json_errors) ... ok
+test_selects_testnet4_and_builds_encoded_utxo_url (test_utxo.UTXOTests.test_selects_testnet4_and_builds_encoded_utxo_url) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.343s
+
+OK
