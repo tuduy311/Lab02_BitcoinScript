@@ -1,0 +1,19 @@
+﻿{
+    "network":  "testnet4",
+    "funding_txid":  "2124f743e5097f1e9bb9a9dce215df3de811de45f088e43e6401165707d687a7",
+    "funding_vout":  1,
+    "funding_value_sat":  74000,
+    "spend_txid":  "8b8671a45057d385acf8acdb96c8e8ce5e6d4ac965948169787e4fba4c029a94",
+    "recipient":  "n3DJeRm6QLEMnV4vD9jbXTwcY7oKBBfVye",
+    "amount_sat":  72000,
+    "fee_sat":  454,
+    "local_verify_script":  "passed",
+    "status":  "confirmed",
+    "status_source":  "Explorer UI screenshot; API disagrees",
+    "api_confirmed":  false,
+    "explorer_screenshot_confirmed":  true,
+    "explorer_confirmations":  1,
+    "checked_at":  "2026-12-06T16:18:53.5134419+07:00",
+    "funding_explorer":  "https://mempool.space/testnet4/tx/2124f743e5097f1e9bb9a9dce215df3de811de45f088e43e6401165707d687a7",
+    "spend_explorer":  "https://mempool.space/testnet4/tx/8b8671a45057d385acf8acdb96c8e8ce5e6d4ac965948169787e4fba4c029a94"
+}
