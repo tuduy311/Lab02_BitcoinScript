@@ -1,10 +1,14 @@
 import json
+import logging
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Any
 
 from common.network import NetworkConfig, get_network_config
+
+
+logger = logging.getLogger(__name__)
 
 
 class UTXOProviderError(RuntimeError):
@@ -64,12 +68,15 @@ def fetch_utxos(
         with urllib.request.urlopen(request, timeout=timeout) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
+        logger.warning("Explorer returned HTTP %s while fetching UTXOs.", exc.code)
         raise UTXOProviderError(
             f"Explorer returned HTTP {exc.code} while fetching UTXOs."
         ) from exc
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        logger.warning("Could not fetch UTXOs from the explorer: %s", exc)
         raise UTXOProviderError(f"Could not fetch UTXOs from the explorer: {exc}") from exc
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        logger.warning("Explorer returned invalid JSON while fetching UTXOs.")
         raise UTXOProviderError("Explorer returned invalid JSON.") from exc
 
     if not isinstance(payload, list):

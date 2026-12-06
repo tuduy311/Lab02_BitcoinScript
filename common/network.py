@@ -12,6 +12,9 @@ class NetworkConfig:
 
         return f"{self.explorer_api_base_url}/address/{quote(address, safe='')}/utxo"
 
+    def broadcast_tx_url(self) -> str:
+        return f"{self.explorer_api_base_url}/tx"
+
 
 TESTNET4 = NetworkConfig(
     name="testnet4",

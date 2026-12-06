@@ -2,13 +2,17 @@
 
 ## Lựa chọn hiện tại
 
-Đề bài yêu cầu Bitcoin testnet nhưng không nêu rõ Testnet3, Testnet4 hay
-Signet. Project đang chọn **Testnet4 tạm thời**
+Nhóm đã xác nhận với giảng viên chọn **Testnet4**. Cấu hình code và explorer
+dùng mạng này:
+
 - Bitcoin Core hỗ trợ Testnet4 từ phiên bản 28.0 với tùy chọn `-testnet4`.
 - Helper tra cứu UTXO hiện dùng API Mempool Testnet4:
   `https://mempool.space/testnet4/api`.
-- Endpoint tip của explorer đã truy cập được khi kiểm tra trước đó.
-- Chưa chọn hoặc kiểm thử faucet; chưa nạp coin và chưa broadcast giao dịch.
+- Cùng API hỗ trợ broadcast tại `POST /tx`.
+- Địa chỉ P2PKH dùng tiền tố testnet; bản thân tiền tố không phân biệt
+  Testnet3 với Testnet4.
+- Faucet phù hợp với địa chỉ P2PKH hiện chưa được nhóm chốt; chưa nạp coin
+  hoặc broadcast giao dịch.
 
 ## Tương thích và an toàn
 
@@ -19,10 +23,9 @@ nhau không chứng minh UTXO thuộc đúng chain.
 
 Trước khi gửi giao dịch lên mạng:
 
-1. Xác nhận với giảng viên rằng Testnet4 đáp ứng yêu cầu môn học.
-2. Chọn faucet hỗ trợ rõ ràng Testnet4.
-3. Đảm bảo ví/tạo địa chỉ, tra cứu UTXO và broadcast đều dùng Testnet4.
-4. Kiểm tra giao dịch cục bộ và rà soát đầu ra; chỉ dùng test coin không có
+1. Chọn faucet xác nhận rõ ràng hỗ trợ Testnet4 và loại địa chỉ của ví.
+2. Đảm bảo ví/tạo địa chỉ, tra cứu UTXO và broadcast đều dùng Testnet4.
+3. Kiểm tra giao dịch cục bộ và rà soát đầu ra; chỉ dùng test coin không có
    giá trị thực.
 
 ## Tài liệu tham khảo

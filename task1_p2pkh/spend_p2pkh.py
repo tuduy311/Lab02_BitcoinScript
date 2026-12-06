@@ -21,7 +21,12 @@ from bitcoin.wallet import (
     P2PKHBitcoinAddress,
 )
 
-from common.utxo import UTXO
+from common.broadcast import (
+    BroadcastError,
+    broadcast_transaction,
+    save_broadcast_txid,
+)
+from common.utxo import UTXO, UTXOProviderError, fetch_utxos
 from task1_p2pkh.generate_wallet import (
     DEFAULT_KEY_FILE,
     SECP256K1_ORDER,
@@ -94,6 +99,22 @@ def sign_spend(
     return CTransaction.from_tx(tx)
 
 
+def verify_funding_utxo(
+    utxos: list[UTXO],
+    txid: str,
+    vout: int,
+    value_sat: int,
+) -> None:
+    matching = next(
+        (utxo for utxo in utxos if utxo.txid == txid.lower() and utxo.vout == vout),
+        None,
+    )
+    if matching is None:
+        raise ValueError("Funding output is not currently unspent on Testnet4.")
+    if matching.value_sat != value_sat:
+        raise ValueError("Explorer UTXO value does not match the funding transaction.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sign and verify a P2PKH spend locally.")
     parser.add_argument("--key-file", type=Path, default=DEFAULT_KEY_FILE)
@@ -102,6 +123,11 @@ def main() -> None:
     parser.add_argument("--vout", type=int, required=True)
     parser.add_argument("--destination", required=True)
     parser.add_argument("--amount-sat", type=int, required=True)
+    parser.add_argument(
+        "--broadcast",
+        action="store_true",
+        help="Broadcast the verified transaction to the configured network.",
+    )
     fees = parser.add_mutually_exclusive_group(required=True)
     fees.add_argument("--fee-sat", type=int)
     fees.add_argument("--fee-rate", type=int, help="Integer sat/vB, based on an upper size estimate.")
@@ -114,8 +140,9 @@ def main() -> None:
         previous_tx = CTransaction.deserialize(
             bytes.fromhex(args.prev_tx_file.read_text(encoding="ascii"))
         )
+        key = read_key(args.key_file)
         tx = sign_spend(
-            read_key(args.key_file), previous_tx, args.txid, args.vout,
+            key, previous_tx, args.txid, args.vout,
             args.destination, args.amount_sat, fee_sat=args.fee_sat, fee_rate=args.fee_rate,
         )
     except (OSError, SerializationError, ValidationError, ValueError) as exc:
@@ -123,10 +150,35 @@ def main() -> None:
 
     raw_tx = tx.serialize()
     fee = previous_tx.vout[args.vout].nValue - sum(output.nValue for output in tx.vout)
+    try:
+        broadcast_txid = None
+        if args.broadcast:
+            address = str(P2PKHBitcoinAddress.from_pubkey(key.pub))
+            verify_funding_utxo(
+                fetch_utxos(address),
+                args.txid,
+                args.vout,
+                previous_tx.vout[args.vout].nValue,
+            )
+            broadcast_txid = broadcast_transaction(raw_tx.hex())
+            txid_file = Path(__file__).resolve().parents[1] / "evidence" / "broadcast_txids.txt"
+            save_broadcast_txid(broadcast_txid, txid_file)
+            expected_txid = b2lx(tx.GetTxid())
+            if broadcast_txid != expected_txid:
+                raise BroadcastError(
+                    f"Explorer accepted TXID {broadcast_txid}, but local TXID is "
+                    f"{expected_txid}."
+                )
+    except (BroadcastError, UTXOProviderError, ValueError) as exc:
+        parser.error(str(exc))
+
     print("Local VerifyScript: passed")
     print(f"Fee: {fee} sat, size: {len(raw_tx)} vB")
     print(f"TXID: {b2lx(tx.GetTxid())}")
     print(f"Raw transaction: {raw_tx.hex()}")
+    if broadcast_txid is not None:
+        print(f"Broadcast TXID: {broadcast_txid}")
+        print(f"TXID saved to: {txid_file}")
 
 
 if __name__ == "__main__":

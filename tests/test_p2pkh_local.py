@@ -7,8 +7,9 @@ from bitcoin.core import CMutableTransaction, CMutableTxIn, CMutableTxOut, COutP
 from bitcoin.core.script import SIGHASH_ALL
 from bitcoin.wallet import P2PKHBitcoinAddress
 
+from common.utxo import UTXO
 from task1_p2pkh.generate_wallet import configure_testnet_encoding, generate_private_key
-from task1_p2pkh.spend_p2pkh import read_key, sign_spend
+from task1_p2pkh.spend_p2pkh import read_key, sign_spend, verify_funding_utxo
 
 
 class P2PKHLocalTests(unittest.TestCase):
@@ -57,6 +58,15 @@ class P2PKHLocalTests(unittest.TestCase):
             sign_spend(key, funding_tx, funding_txid, 0, str(receiver), 600, fee_sat=400)
         with self.assertRaisesRegex(ValueError, "supplied TXID"):
             sign_spend(key, funding_tx, "00" * 32, 1, str(receiver), 10_000, fee_rate=2)
+
+    def test_broadcast_guard_requires_matching_unspent_output(self) -> None:
+        utxo = UTXO("ab" * 32, 1, 20_000)
+        verify_funding_utxo([utxo], utxo.txid.upper(), 1, 20_000)
+
+        with self.assertRaisesRegex(ValueError, "not currently unspent"):
+            verify_funding_utxo([], utxo.txid, 1, 20_000)
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            verify_funding_utxo([utxo], utxo.txid, 1, 19_000)
 
 
 if __name__ == "__main__":
