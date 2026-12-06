@@ -1,0 +1,22 @@
+TV2 P2PKH QA | 2026-12-06
+Fresh GitHub clone of 5a597ffba3b7bf15f0e20612b89253a20632d88d plus tests/test_p2pkh_qa.py
+Windows, CPython 3.12.4, fresh venv, same physical machine.
+CLI smoke: synthetic funding, temporary wallet, offline signing.
+
+test_broadcast_guard_requires_matching_unspent_output (test_p2pkh_local.P2PKHLocalTests.test_broadcast_guard_requires_matching_unspent_output) ... ok
+test_signs_and_verifies_the_requested_funding_output (test_p2pkh_local.P2PKHLocalTests.test_signs_and_verifies_the_requested_funding_output) ... ok
+test_wallet_testnet_wif_and_public_key_round_trip (test_p2pkh_local.P2PKHLocalTests.test_wallet_testnet_wif_and_public_key_round_trip) ... ok
+test_m25_wallet_and_spend_cli_offline (test_p2pkh_qa.P2PKHAcceptanceTests.test_m25_wallet_and_spend_cli_offline) ... ok
+test_rejects_mainnet_and_malformed_destination (test_p2pkh_qa.P2PKHAcceptanceTests.test_rejects_mainnet_and_malformed_destination) ... ok
+test_t03_script_rejects_signature_from_wrong_private_key (test_p2pkh_qa.P2PKHAcceptanceTests.test_t03_script_rejects_signature_from_wrong_private_key) ... ok
+test_t04_rejects_overspend_negative_fee_and_dust_change (test_p2pkh_qa.P2PKHAcceptanceTests.test_t04_rejects_overspend_negative_fee_and_dust_change) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.563s
+
+OK
+
+Full suite
+Ran 52 tests in 0.975s
+
+OK
