@@ -4,11 +4,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bitcoin.core import Hash160
+from bitcoin.core.key import CPubKey
 from bitcoin.core.script import OP_2, OP_CHECKMULTISIG, OP_EQUAL, OP_HASH160, CScript
 from bitcoin.wallet import CBitcoinSecret, P2SHBitcoinAddress
 
-from common.utxo import fetch_utxos
+from common.network import get_network_config
+from common.utxo import UTXOProviderError
 from task1_p2pkh.generate_wallet import configure_testnet_encoding, generate_private_key
+from task2_multisig.funding import inspect_funding
 
 DEFAULT_KEY1_FILE = Path("secrets/multisig_key1.wif")
 DEFAULT_KEY2_FILE = Path("secrets/multisig_key2.wif")
@@ -31,27 +34,33 @@ def validate_pubkey(pubkey: bytes, label: str = "Public key") -> bytes:
     if not isinstance(pubkey, (bytes, bytearray)):
         raise ValueError(f"{label} must be bytes.")
     raw = bytes(pubkey)
-    if len(raw) == 33 and raw[0] in (0x02, 0x03):
-        return raw
-    if len(raw) == 65 and raw[0] == 0x04:
-        return raw
-    raise ValueError(f"{label} must be a 33-byte compressed or 65-byte uncompressed SEC key.")
+    compressed = len(raw) == 33 and raw[0] in (0x02, 0x03)
+    uncompressed = len(raw) == 65 and raw[0] == 0x04
+    if not (compressed or uncompressed):
+        raise ValueError(f"{label} must be a 33-byte compressed or 65-byte uncompressed SEC key.")
+    if not CPubKey(raw).is_fullyvalid:
+        raise ValueError(f"{label} must be a valid secp256k1 point.")
+    return raw
+
+
+def _compressed_pubkey(pubkey: bytes) -> bytes:
+    if len(pubkey) == 33:
+        return pubkey
+    return bytes([0x02 | (pubkey[-1] & 1)]) + pubkey[1:33]
 
 
 def build_multisig_redeem_script(pubkey1: bytes, pubkey2: bytes) -> CScript:
     """Build a deterministic 2-of-2 redeemScript: OP_2 <PK1> <PK2> OP_2 OP_CHECKMULTISIG."""
     pk1 = validate_pubkey(pubkey1, "Public key 1")
     pk2 = validate_pubkey(pubkey2, "Public key 2")
-    if pk1 == pk2:
+    if _compressed_pubkey(pk1) == _compressed_pubkey(pk2):
         raise ValueError("2-of-2 multisig requires two distinct public keys.")
     return CScript([OP_2, pk1, pk2, OP_2, OP_CHECKMULTISIG])
 
 
 def derive_p2sh_multisig(pubkey1: bytes, pubkey2: bytes) -> MultisigDetails:
     """Derive redeemScript, HASH160, testnet P2SH address, and scriptPubKey."""
-    pk1 = validate_pubkey(pubkey1, "Public key 1")
-    pk2 = validate_pubkey(pubkey2, "Public key 2")
-    redeem_script = build_multisig_redeem_script(pk1, pk2)
+    redeem_script = build_multisig_redeem_script(pubkey1, pubkey2)
     script_hash = Hash160(redeem_script)
     address = P2SHBitcoinAddress.from_redeemScript(redeem_script)
     script_pubkey = address.to_scriptPubKey()
@@ -61,8 +70,8 @@ def derive_p2sh_multisig(pubkey1: bytes, pubkey2: bytes) -> MultisigDetails:
         raise ValueError("Derived P2SH scriptPubKey does not match HASH160(redeemScript).")
 
     return MultisigDetails(
-        pubkey1=pk1,
-        pubkey2=pk2,
+        pubkey1=bytes(pubkey1),
+        pubkey2=bytes(pubkey2),
         redeem_script=redeem_script,
         script_hash=script_hash,
         address=address,
@@ -96,7 +105,10 @@ def main() -> None:
         action="store_true",
         help="Query Testnet4 explorer for UTXOs at the derived P2SH address.",
     )
+    parser.add_argument("--funding-txid", help="With --check-utxo, verify only outputs from this TXID.")
     args = parser.parse_args()
+    if args.funding_txid is not None and not args.check_utxo:
+        parser.error("--funding-txid requires --check-utxo.")
 
     try:
         network = configure_testnet_encoding()
@@ -126,10 +138,19 @@ def main() -> None:
     print(f"scriptPubKey (hex): {details.script_pubkey.hex()}")
 
     if args.check_utxo:
-        utxos = fetch_utxos(str(details.address), network_name=network)
-        print(f"UTXOs found: {len(utxos)}")
-        for utxo in utxos:
+        try:
+            outputs = inspect_funding(str(details.address), details.script_pubkey.hex(), args.funding_txid)
+        except (UTXOProviderError, ValueError) as exc:
+            parser.error(str(exc))
+        explorer = get_network_config(network).explorer_api_base_url.removesuffix("/api")
+        print(f"UTXOs found: {len(outputs)}")
+        for output in outputs:
+            utxo = output.utxo
             print(f"  - {utxo.txid}:{utxo.vout} = {utxo.value_sat} sat")
+            print(f"    Confirmations: {output.confirmations}")
+            if output.block_height is not None:
+                print(f"    Block height: {output.block_height}")
+            print(f"    Funding explorer: {explorer}/tx/{utxo.txid}")
 
 
 if __name__ == "__main__":
